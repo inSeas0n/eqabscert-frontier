@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use EqAbsCert in research or software, please cite it using these metadata."
+type: software
+title: "EqAbsCert: Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation and Lossless B-Hyperpath E-Graph Cycle Certifier"
+version: "1.0.0"
+date-released: "2026-12-16"
+license:
+  - MIT
+  - CC0-1.0
+repository-code: "https://github.com/inSeas0n/eqabscert-frontier"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+keywords:
+  - "equality saturation"
+  - "e-graph cycles"
+  - "abstract interpretation"
+  - "B-hypergraph"
+  - "DRed retraction"
+  - "Lean 4"
+  - "AVX-512"
+abstract: >-
+  EqAbsCert v1.0.0 is a proof-carrying flow-sensitive abstract-interpretation
+  equality saturation and lossless B-hyperpath e-graph cycle certifier built
+  with a 5-module Pure-Init Lean 4.37.0 proof tower, Z3 symbolic refutation
+  suite, zero-dependency C++20/AVX-512F bitset B-hypergraph and rank checker,
+  4-way semantic-fidelity verifier, incremental DRed guard retraction, and
+  drop-in Python/CLI/MCP interfaces.

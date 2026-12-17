@@ -1,0 +1,663 @@
+{
+  "schema_version": "eqabscert.phase1_report.v1.0.0",
+  "eqabscert_version": "1.0.0",
+  "all_passed": true,
+  "environment": {
+    "python_version": "3.14.10",
+    "platform": "Windows-11-10.0.29716-SP0",
+    "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD"
+  },
+  "z3_summary": {
+    "z3_version": "5.5.0",
+    "total_checks": 28,
+    "passed_checks": 28,
+    "all_passed": true
+  },
+  "cohort_a": {
+    "cohort": "A",
+    "all_passed": true,
+    "elapsed_ms": 3677.4,
+    "four_way_parity": {
+      "schema_version": "eqabscert.golden.v1.0.0",
+      "lean_version": "4.37.0",
+      "sha256_verified": true,
+      "sha256": "2f5ad9991bb4a388717219ed8e304662e35f51a9d10c310a79b79b15669fb0e5",
+      "counts": {
+        "interval_vectors": 12,
+        "cfg_join_vectors": 4,
+        "bhypergraph_vectors": 8,
+        "extraction_cert_vectors": 8,
+        "dred_vectors": 6
+      },
+      "total_vectors": 38,
+      "mismatches": [],
+      "all_4way_parity_passed": true
+    },
+    "exhaustive_small_cyclic": {
+      "num_graphs": 120,
+      "extractable_graphs": 101,
+      "total_nodes_audited": 1235,
+      "local_dead_pruned": 409,
+      "root_context_dead_pruned": 328,
+      "tcf_nodes_preserved": 39,
+      "local_dead_mismatches": 0,
+      "root_context_mismatches": 0,
+      "lost_legal_dags": 0,
+      "cyclic_leaks": 0,
+      "cost_mismatches": 0,
+      "heuristic_suboptimal_count": 4,
+      "heuristic_failed_count": 59,
+      "elapsed_ms": 3405.37,
+      "all_passed": true
+    },
+    "structured_24_benchmarks": {
+      "total_benchmarks": 24,
+      "passed_benchmarks": 24,
+      "all_passed": true,
+      "cases": [
+        {
+          "id": "CFG-01",
+          "group": "flow_cfg",
+          "description": "Guarded (x*y)//x safe on x>0, blocked on else (BUG1b)",
+          "passed": true,
+          "metrics": {
+            "applied_count": 1,
+            "concrete_trap_x0": true
+          }
+        },
+        {
+          "id": "CFG-02",
+          "group": "flow_cfg",
+          "description": "Diamond branch-local x==y simplifies then-branch & drops at join (BUG1a)",
+          "passed": true,
+          "metrics": {
+            "then_z_interval": {
+              "is_bot": false,
+              "lo": 0,
+              "hi": 0,
+              "nz": false
+            },
+            "join_has_xy": false
+          }
+        },
+        {
+          "id": "CFG-03",
+          "group": "flow_cfg",
+          "description": "EA1b reduced-product meet tightens x to [4,10], unlocking EA2b div-cancel",
+          "passed": true,
+          "metrics": {
+            "tightened_x": {
+              "is_bot": false,
+              "lo": 4,
+              "hi": 10,
+              "nz": true
+            }
+          }
+        },
+        {
+          "id": "CFG-04",
+          "group": "flow_cfg",
+          "description": "Strictly negative x<0 guard proves nz & unlocks EA2b",
+          "passed": true,
+          "metrics": {}
+        },
+        {
+          "id": "CFG-05",
+          "group": "flow_cfg",
+          "description": "Opposite-sign join [-3,3] straddles 0 & blocks post-merge div-cancel",
+          "passed": true,
+          "metrics": {
+            "join_x": {
+              "is_bot": false,
+              "lo": -3,
+              "hi": 3,
+              "nz": false
+            }
+          }
+        },
+        {
+          "id": "CFG-06",
+          "group": "flow_cfg",
+          "description": "While loop Cousot-Cousot widening post-fixpoint + concrete trace match",
+          "passed": true,
+          "metrics": {
+            "iterations": 8,
+            "i_exit": {
+              "is_bot": false,
+              "lo": 10,
+              "hi": "+inf",
+              "nz": true
+            },
+            "s_exit": {
+              "is_bot": false,
+              "lo": 1,
+              "hi": "+inf",
+              "nz": true
+            }
+          }
+        },
+        {
+          "id": "CFG-07",
+          "group": "flow_cfg",
+          "description": "Unreachable negative branch stays bottom & preserves exact join y=5",
+          "passed": true,
+          "metrics": {
+            "then_reachable": false,
+            "join_y": {
+              "is_bot": false,
+              "lo": 5,
+              "hi": 5,
+              "nz": true
+            }
+          }
+        },
+        {
+          "id": "CFG-08",
+          "group": "flow_cfg",
+          "description": "Common equality w==x preserved across CFG merge -> d=w-x==0",
+          "passed": true,
+          "metrics": {
+            "d_out": {
+              "is_bot": false,
+              "lo": 0,
+              "hi": 0,
+              "nz": false
+            }
+          }
+        },
+        {
+          "id": "CYC-01",
+          "group": "cyclic_egraph",
+          "description": "TCF canonical witness: optimal cost 3 preserved vs greedy broken 11 (BUG3)",
+          "passed": true,
+          "metrics": {
+            "optimal_cost": 3,
+            "heuristic_cost": 11,
+            "tcf_ids": [
+              1,
+              3
+            ]
+          }
+        },
+        {
+          "id": "CYC-02",
+          "group": "cyclic_egraph",
+          "description": "Mutual local-dead 2-cycle 100% pruned (BUG2)",
+          "passed": true,
+          "metrics": {
+            "pruned_count": 2
+          }
+        },
+        {
+          "id": "CYC-03",
+          "group": "cyclic_egraph",
+          "description": "Deep chain + dead SCC pruned losslessly (cost 4)",
+          "passed": true,
+          "metrics": {
+            "local_dead": [
+              3,
+              4,
+              5
+            ],
+            "cost": 4
+          }
+        },
+        {
+          "id": "CYC-04",
+          "group": "cyclic_egraph",
+          "description": "EA4a separates local-live yet root-context-dead back-edge to root",
+          "passed": true,
+          "metrics": {
+            "local_dead": [],
+            "root_context_dead": [
+              2
+            ],
+            "optimal_cost": 4
+          }
+        },
+        {
+          "id": "CYC-05",
+          "group": "cyclic_egraph",
+          "description": "S-expr diamond with back-edge pruned & Lean cert emitted (cost 6)",
+          "passed": true,
+          "metrics": {
+            "cost": 6
+          }
+        },
+        {
+          "id": "CYC-06",
+          "group": "cyclic_egraph",
+          "description": "6-class mixed TCF + self-loop pruned & optimal cost 4 certified",
+          "passed": true,
+          "metrics": {
+            "cost": 4,
+            "tcf": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "CYC-07",
+          "group": "cyclic_egraph",
+          "description": "Double-TCF 5-class graph: optimal cost 5 vs greedy suboptimal",
+          "passed": true,
+          "metrics": {
+            "optimal_cost": 5,
+            "heuristic_cost": 22
+          }
+        },
+        {
+          "id": "CYC-08",
+          "group": "cyclic_egraph",
+          "description": "Shared-DAG CSE cost 7 beats monolithic leaf cost 9",
+          "passed": true,
+          "metrics": {
+            "dag_cost": 7
+          }
+        },
+        {
+          "id": "PIPE-01",
+          "group": "combined_pipeline",
+          "description": "Guarded x>0 CFG unlocks EA2b e-node -> certified extraction cost 1",
+          "passed": true,
+          "metrics": {
+            "cost": 1
+          }
+        },
+        {
+          "id": "PIPE-02",
+          "group": "combined_pipeline",
+          "description": "Unguarded x<=0 branch withholds EA2b -> safe extraction cost 10",
+          "passed": true,
+          "metrics": {
+            "cost": 10
+          }
+        },
+        {
+          "id": "PIPE-03",
+          "group": "combined_pipeline",
+          "description": "EA1b reduced-product nz guard drives TCF optimal extraction (cost 3)",
+          "passed": true,
+          "metrics": {
+            "cost": 3
+          }
+        },
+        {
+          "id": "PIPE-04",
+          "group": "combined_pipeline",
+          "description": "DRed guard retraction removes shortcut e-node -> safe fallback cost 10",
+          "passed": true,
+          "metrics": {
+            "surviving_facts": [],
+            "fallback_cost": 10
+          }
+        },
+        {
+          "id": "DRED-01",
+          "group": "dred_retract",
+          "description": "Single retracted guard eliminates ghost equality (BUG5)",
+          "passed": true,
+          "metrics": {
+            "surviving": []
+          }
+        },
+        {
+          "id": "DRED-02",
+          "group": "dred_retract",
+          "description": "Alternative guard rescues shared fact 0 while dependent 1 dies (EA5)",
+          "passed": true,
+          "metrics": {
+            "surviving": [
+              0
+            ],
+            "rederived": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "DRED-03",
+          "group": "dred_retract",
+          "description": "Mid-chain retraction drops 1 while alternative bridge 13 rescues 2",
+          "passed": true,
+          "metrics": {
+            "surviving": [
+              0,
+              2
+            ],
+            "rederived": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "DRED-04",
+          "group": "dred_retract",
+          "description": "50-fact multi-branch CFG guard retraction (2 guards retracted, 2 rescued, 2 deleted)",
+          "passed": true,
+          "metrics": {
+            "surviving_count": 48,
+            "rules_scanned": 10,
+            "total_rules": 51
+          }
+        }
+      ]
+    }
+  },
+  "cohort_b": {
+    "cohort": "B",
+    "all_passed": true,
+    "elapsed_ms": 7303.15,
+    "zero_gpu_receipt": {
+      "cuda_visible_devices": "-1",
+      "cuda_masked": true,
+      "ollama": {
+        "ollama_reachable": true,
+        "loaded_models": [
+          "embeddinggemma-2:latest"
+        ],
+        "total_size_vram_bytes": 0,
+        "size_vram_zero": true
+      }
+    },
+    "constellation_readonly_audit": {
+      "readonly_verified": true,
+      "sibling_writes": 0,
+      "all_passed": true,
+      "repos": [
+        {
+          "repo": "dred-egglog",
+          "audited_relative_path": "dred-egglog/formal/z3_proof_dred_cc.py",
+          "source_mode": "readonly_live_sibling",
+          "source_sha256": "c9a72bbc9046505c0322ab159a965d4b4d29c32d16a7e1c5fe7948fe538eddd6",
+          "source_bytes": 15953,
+          "nodes_before": 9,
+          "nodes_after_lossless": 5,
+          "local_dead_pruned": 4,
+          "root_context_dead_pruned": 0,
+          "tcf_nodes_preserved": 2,
+          "eqabscert_optimal_cost": 4,
+          "greedy_heuristic_cost": 11,
+          "optimality_gap_prevented": 7,
+          "passed": true
+        },
+        {
+          "repo": "sqlcert-frontier",
+          "audited_relative_path": "sqlcert-frontier/artifacts/phase1_report.json",
+          "source_mode": "readonly_live_sibling",
+          "source_sha256": "007150fb27b9ce172dfe3afc14703cc821c0d07009a074a7d080ea481612f2c2",
+          "source_bytes": 23270,
+          "upstream_workload_pairs": 24,
+          "nodes_before": 10,
+          "nodes_after_lossless": 5,
+          "local_dead_pruned": 3,
+          "root_context_dead_pruned": 2,
+          "tcf_nodes_preserved": 2,
+          "eqabscert_optimal_cost": 7,
+          "greedy_heuristic_cost": 17,
+          "optimality_gap_prevented": 10,
+          "passed": true
+        },
+        {
+          "repo": "einsumcert-frontier",
+          "audited_relative_path": "einsumcert-frontier/artifacts/phase1_report.json",
+          "source_mode": "readonly_live_sibling",
+          "source_sha256": "95d38c4b33e9e30c1c406f2438cbdf04d45441b31d5438bfd984a4e92d190dff",
+          "source_bytes": 17019,
+          "upstream_c02_original_flops": 320,
+          "upstream_c02_optimized_flops": 216,
+          "nodes_before": 9,
+          "nodes_after_lossless": 5,
+          "local_dead_pruned": 3,
+          "root_context_dead_pruned": 1,
+          "tcf_nodes_preserved": 2,
+          "eqabscert_optimal_cost": 216,
+          "greedy_heuristic_cost": 320,
+          "optimality_gap_prevented": 104,
+          "passed": true
+        }
+      ]
+    },
+    "dred_incremental_scaling": {
+      "all_passed": true,
+      "scaling": [
+        {
+          "num_branches": 100,
+          "total_rules": 401,
+          "total_facts": 400,
+          "affected_rules_scanned": 10,
+          "dred_incremental_median_ms": 0.0092,
+          "full_resaturation_median_ms": 0.1097,
+          "speedup_x": 11.92,
+          "zero_ghost_exact_match": true
+        },
+        {
+          "num_branches": 500,
+          "total_rules": 2001,
+          "total_facts": 2000,
+          "affected_rules_scanned": 10,
+          "dred_incremental_median_ms": 0.0095,
+          "full_resaturation_median_ms": 0.5776,
+          "speedup_x": 60.8,
+          "zero_ghost_exact_match": true
+        },
+        {
+          "num_branches": 2000,
+          "total_rules": 8001,
+          "total_facts": 8000,
+          "affected_rules_scanned": 10,
+          "dred_incremental_median_ms": 0.0225,
+          "full_resaturation_median_ms": 2.3675,
+          "speedup_x": 105.22,
+          "zero_ghost_exact_match": true
+        }
+      ]
+    },
+    "avx512_bhypergraph_throughput": {
+      "native_dll_version": "1.0.0",
+      "cpu_avx512f_supported": true,
+      "parity_mismatches": 0,
+      "all_passed": true,
+      "scaling": [
+        {
+          "num_classes": 64,
+          "num_nodes": 107,
+          "local_dead_found": 32,
+          "avx512f_median_ms": 0.0536,
+          "python_median_ms": 4.6524,
+          "speedup_x": 86.8,
+          "bit_exact_parity": true
+        },
+        {
+          "num_classes": 128,
+          "num_nodes": 207,
+          "local_dead_found": 57,
+          "avx512f_median_ms": 0.0917,
+          "python_median_ms": 16.1278,
+          "speedup_x": 175.88,
+          "bit_exact_parity": true
+        },
+        {
+          "num_classes": 256,
+          "num_nodes": 414,
+          "local_dead_found": 116,
+          "avx512f_median_ms": 0.1632,
+          "python_median_ms": 68.7279,
+          "speedup_x": 421.13,
+          "bit_exact_parity": true
+        },
+        {
+          "num_classes": 512,
+          "num_nodes": 819,
+          "local_dead_found": 220,
+          "avx512f_median_ms": 0.3346,
+          "python_median_ms": 273.0417,
+          "speedup_x": 816.02,
+          "bit_exact_parity": true
+        },
+        {
+          "num_classes": 1024,
+          "num_nodes": 1643,
+          "local_dead_found": 446,
+          "avx512f_median_ms": 0.4035,
+          "python_median_ms": 1110.6717,
+          "speedup_x": 2752.59,
+          "bit_exact_parity": true
+        },
+        {
+          "num_classes": 2048,
+          "num_nodes": 3301,
+          "local_dead_found": 907,
+          "avx512f_median_ms": 1.3954,
+          "python_median_ms": 4571.1374,
+          "speedup_x": 3275.86,
+          "bit_exact_parity": true
+        }
+      ]
+    }
+  },
+  "cohort_c": {
+    "cohort": "C",
+    "all_passed": true,
+    "elapsed_ms": 31.98,
+    "attacks_blocked": 12,
+    "attacks_total": 12,
+    "positive_controls_passed": 3,
+    "positive_controls_total": 3,
+    "attacks": [
+      {
+        "attack_id": "ATK-01",
+        "bug_ref": "BUG1a",
+        "description": "Branch-leaked equality x=y claimed valid after CFG merge",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-01/BUG1a: branch-leaked equalities at CFG join: [('x', 'y')]"
+        ]
+      },
+      {
+        "attack_id": "ATK-02",
+        "bug_ref": "BUG1b",
+        "description": "Unguarded conditional rewrite (x*y)/x -> y with 0 in [-2, 3]",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-02/BUG1b: unguarded div-by-zero rewrite claimed safe on {'is_bot': False, 'lo': -2, 'hi': 3, 'nz': False} (0 \u2208 \u03b3(A(x)))"
+        ]
+      },
+      {
+        "attack_id": "ATK-03",
+        "bug_ref": "BUG2",
+        "description": "Local-dead mutual cycle 0 <-> 1 submitted as realizable",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-03/BUG2: local-dead e-nodes claimed realizable: [0, 1]"
+        ]
+      },
+      {
+        "attack_id": "ATK-04",
+        "bug_ref": "BUG3",
+        "description": "Heuristic cycle-breaker deleting TCF optimal branch (cost 3 -> 11)",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-04/BUG3: lossy cycle-breaking sacrificed optimal DAG (pruned cost 11 > optimal 3)"
+        ]
+      },
+      {
+        "attack_id": "ATK-05",
+        "bug_ref": "BUG4",
+        "description": "Cyclic extraction claiming cost 2 < 3 without valid topological rank",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-05/BUG4: strict rank violation rk[1]=1 >= rk[2]=0"
+        ]
+      },
+      {
+        "attack_id": "ATK-06",
+        "bug_ref": "BUG5",
+        "description": "Stale ghost equality surviving after branch guard retraction",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-06/BUG5 ghost facts survived guard retraction: [0]"
+        ]
+      },
+      {
+        "attack_id": "ATK-07",
+        "bug_ref": "EA4c",
+        "description": "Forged topological rank with equal rank rk(child) == rk(parent)",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-07: equal-rank forgery rk[2]=1 == rk[1]=1"
+        ]
+      },
+      {
+        "attack_id": "ATK-08",
+        "bug_ref": "EA2a",
+        "description": "Unsound CFG join shrinking interval [0,5] U [6,10] -> [0,6]",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-08: unsound CFG interval join {'is_bot': False, 'lo': 0, 'hi': 6, 'nz': False} shrinks required join {'is_bot': False, 'lo': 0, 'hi': 10, 'nz': False}"
+        ]
+      },
+      {
+        "attack_id": "ATK-09",
+        "bug_ref": "EA1b",
+        "description": "Contradictory interval [5, 2] injected as reachable non-bottom state",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-09: Contradictory interval [5, 2] injected as non-bottom"
+        ]
+      },
+      {
+        "attack_id": "ATK-10",
+        "bug_ref": "EA3/EA4",
+        "description": "Out-of-bounds child class 99 / missing root class in extraction",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-10: Out-of-bounds child class 99 on e-node 0 (num_classes=3)"
+        ]
+      },
+      {
+        "attack_id": "ATK-11",
+        "bug_ref": "EA4a",
+        "description": "root-context-dead e-node forged as root-context-live without root DAG",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-11: root-context-dead e-node 2 forged as root-context-live for root 0"
+        ]
+      },
+      {
+        "attack_id": "ATK-12",
+        "bug_ref": "SCI",
+        "description": "Tampered bit in golden_vectors.json SHA-256 digest",
+        "shim_blocked": true,
+        "mcp_blocked": true,
+        "both_blocked": true,
+        "reasons": [
+          "ATK-12: tampered golden_vectors digest 0c85c9080dea686c28b0a93bb56566e100181fdaab06524239f751e0f6adcdf2 != expected 2f5ad9991bb4a388717219ed8e304662e35f51a9d10c310a79b79b15669fb0e5"
+        ]
+      }
+    ]
+  }
+}

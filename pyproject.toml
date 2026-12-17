@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eqabscert"
+version = "1.0.0"
+description = "Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation & Lossless B-Hyperpath E-Graph Cycle Certifier"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-DATA-CC0"]
+requires-python = ">=3.12"
+authors = [
+  { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+keywords = [
+  "equality-saturation",
+  "e-graph",
+  "abstract-interpretation",
+  "b-hypergraph",
+  "lean4",
+  "formal-verification",
+  "dred",
+  "avx512",
+]
+dependencies = [
+  "z3-solver>=4.13.0",
+]
+
+[project.urls]
+Homepage = "https://jordanendres.com"
+Repository = "https://github.com/inSeas0n/eqabscert-frontier"
+
+[project.scripts]
+eqabscert = "eqabscert.cli:main"
+eqabscert-mcp = "eqabscert.mcp_adapter:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.9.0",
+  "ty>=0.0.1a7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eqabscert"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = ["-q"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+
+[tool.ty.environment]
+python-version = "3.12"
