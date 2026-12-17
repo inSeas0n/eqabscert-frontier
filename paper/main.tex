@@ -1,0 +1,356 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{EQUALITY SATURATION, ABSTRACT INTERPRETATION \& LEAN 4 CERTIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{64 Pure-Init Lean~4.37.0 Thms $\cdot$ 25 Zero-Axiom $\cdot$ 10 Neg.\ Controls}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{3,275.86$\times$ AVX-512 $\cdot$ 105.22$\times$ DRed $\cdot$ 0 Lost Legal DAGs}
+\jdRunningTitle{EqAbsCert: Flow-Sensitive EqSat \& Lossless B-Hyperpath Certifier}
+\jdRepo{https://github.com/inSeas0n/eqabscert-frontier}{github.com/inSeas0n/eqabscert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314335}{10.5281/zenodo.25314335}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{EqAbsCert: Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation, Lossless B-Hyperpath E-Graph Cycle Classification, and O($\Delta$) DRed Guard Retraction}
+\jdSummary{Modern optimizing compilers and theorem provers rely on equality saturation (e-graphs) to explore algebraic rewrites without phase-ordering bias, yet face three structural correctness and optimality failures: flow-insensitive e-graphs either leak branch-local equalities across control-flow merges or apply unguarded partial rewrites such as $(x \cdot y)/x \to y$ when $0 \in \gamma(A(x))$, cyclic e-graphs trap extractors between greedy cycle-breaking heuristics that silently destroy globally optimal DAGs and uncertified extractors that cheat cost via cyclic terms, and retracting an expired branch guard either leaves unsound ghost equalities or forces expensive full re-saturation. Here we present \textbf{EqAbsCert} (\texttt{v1.0.0}), a strictly CPU-only (\texttt{0~B} GPU) proof-carrying engine unifying flow-sensitive abstract-interpretation equality saturation, lossless B-hypergraph e-graph cycle classification (\texttt{local-dead}, \texttt{root-context-dead}, and \textbf{Topological Choice Freedom} [\texttt{TCF}]), strict rank-certified optimal DAG extraction, and incremental justification-tracked \texttt{DRed} guard retraction. A five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{64} audited theorems, \texttt{25} zero-axiom, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Lean.ofReduceBool}, \texttt{10/10} failing kernel negative controls) alongside \texttt{28/28} Z3~5.5.0 symbolic checks mechanizes \texttt{EA1}--\texttt{EA5} while refuting \texttt{BUG1a}--\texttt{BUG5}. Across \texttt{4}-way semantic-fidelity parity (\texttt{38/38} golden vectors, \texttt{0} mismatches) and an exhaustive audit of \texttt{120} cyclic e-graphs (\texttt{1,235} e-nodes), EqAbsCert prunes \texttt{409} \texttt{local-dead} and \texttt{328} \texttt{root-context-dead} nodes with \texttt{0} lost legal DAGs and \texttt{0} cyclic leaks (vs.\ greedy cycle-breaking failing \texttt{59/101} extractable graphs), accelerates 512-way bit-sliced \texttt{local-dead} sweeps by \texttt{3,275.86$\times$} (\texttt{1.395~ms} on \texttt{2,048} classes), achieves \texttt{105.22$\times$} \texttt{DRed} retraction speedup, audits \texttt{3/3} sibling repositories read-only (preventing \texttt{+7}, \texttt{+10}, and \texttt{+104}~FLOP optimality losses), and blocks \texttt{12/12} red-team attacks.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_eqabscert_hybrid.pdf}
+  \jdcaptiontwo{Flow-sensitive abstract-interpretation e-graph architecture, 512-way bit-sliced \texttt{AVX-512F} B-hypergraph sweeps, and \texttt{DRed} incremental guard retraction.}{\textbf{a}, Nano Banana~3 studio plate illustrating interlinked frosted-white e-class rings enclosing discrete e-node pearls connected by iridescent blue-violet B-hyperpath tubes and pierced by a golden-emerald acyclic extraction ring, flowing left-to-right into EqAbsCert's three verified stages: flow-sensitive CFG Galois reduced-product saturation and \texttt{DRed} guard retraction (\texttt{EA1}--\texttt{EA2}, \texttt{EA5}, \texttt{105.22$\times$} incremental speedup, \texttt{0} ghosts), exact B-hyperpath cycle classification and strict rank-certified optimal DAG extraction (\texttt{EA3}--\texttt{EA4}, \texttt{0} lost legal DAGs across \texttt{120} cyclic graphs, \texttt{3,275.86$\times$} 512-way \texttt{AVX-512F} sweep), and the 5-module Pure-\texttt{Init} Lean~4.37.0 tower (\texttt{64} audited theorems, \texttt{25} zero-axiom, \texttt{10/10} negative controls, \texttt{38/38} 4-way parity). \textbf{b}, 512-way bit-sliced C++20/\texttt{AVX-512F} vs.\ Pure-Python \texttt{local-dead} B-hypergraph sweep latency ($\log_{10}\,\mathrm{ms}$, \texttt{0} parity mismatches) from \texttt{64} to \texttt{2,048} e-classes (\texttt{3,301} e-nodes, \texttt{907} \texttt{local-dead} pruned): native latency stays at \texttt{1.395~ms} vs.\ \texttt{4,571.14~ms} (\textbf{3,275.86$\times$}). \textbf{c}, Incremental \texttt{DRed} guard retraction vs.\ full re-saturation (\texttt{0} ghosts, constant \texttt{10} affected rules scanned) across \texttt{100} (\texttt{401} rules), \texttt{500} (\texttt{2,001} rules), and \texttt{2,000} branches (\texttt{8,001} rules): \texttt{DRed} cuts median latency from \texttt{2.368~ms} to \texttt{0.0225~ms} (\textbf{105.22$\times$}).}
+  \label{fig:ea_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Flow Sensitivity, Cyclic E-Graphs, and Ghost Equalities}
+\label{sec:intro}
+% ============================================================================
+
+Equality saturation (\texttt{egg}, \texttt{egglog}) compacts exponentially many equivalent expressions into a single e-graph so compilers, SMT preprocessors, and tensor optimizers can extract globally low-cost programs without brittle rewrite ordering \cite{willsey2021egg,zhang2023egglog}. Pushing equality saturation from pure algebraic expressions into real control-flow graphs (CFGs) and cyclic rewrite systems exposes three intertwined correctness and optimality hazards:
+
+\begin{enumerate}
+  \item \textbf{Flow-insensitive equality leakage and unguarded partial rewrites:} Merging two CFG branches into a flat global e-graph leaks branch-local equalities such as $x = y$ past the join (\texttt{BUG1a}), while firing conditional partial rewrites like $(x \cdot y)/x \to y$ without a verified nonzero interval witness $0 \notin \gamma(A(x))$ silently turns a division-by-zero trap on $[-2, 3]$ into a fabricated value (\texttt{BUG1b}) \cite{floweqsat2026}.
+  \item \textbf{Lossy cycle breaking vs.\ cyclic extraction cheating:} Associative, commutative, and distributive rules create cyclic e-graphs. Naive greedy cycle-breaking deletes arbitrary edges to restore acyclicity---silently destroying optimal DAGs on \textbf{Topological Choice Freedom (\texttt{TCF})} structures (\texttt{BUG3}, inflating optimal cost \texttt{3} to \texttt{11}) or rendering extractable graphs unextractable \cite{bhyperpath2026}. Conversely, uncertified extractors admit cyclic paths that cheat cost below any legal DAG (\texttt{BUG4}, claiming cost \texttt{2 < 3}) or fail to eliminate mutual \texttt{local-dead} cycles $0 \leftrightarrow 1$ (\texttt{BUG2}).
+  \item \textbf{Ghost equalities after guard retraction:} When an upstream CFG branch guard changes or retracts, stale derived equalities survive as unsound \emph{ghost facts} (\texttt{BUG5}) unless either the entire e-graph is rebuilt from scratch or justification-tracked Delete-and-Rederive (\texttt{DRed}) maintenance \cite{gupta1993dred} deletes and rederives only the affected slice.
+\end{enumerate}
+
+\textbf{EqAbsCert} (\texttt{v1.0.0}) resolves all three failure modes inside one strictly CPU-only (\texttt{0~B} GPU) zero-TCB framework (Fig.~\ref{fig:ea_hero} and Fig.~\ref{fig:ea_arch}):
+\begin{itemize}
+  \item \textbf{Five-Module Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Z3 Suite:} \texttt{64} audited theorems (\texttt{25} zero-axiom, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Lean.ofReduceBool}), \texttt{10/10} failing kernel negative controls (\texttt{rc=1}), and \texttt{28/28} Z3~5.5.0 symbolic checks mechanize \texttt{EA1}--\texttt{EA5}---including the exact bi-directional B-hyperpath \texttt{local-live} IFF theorem, \texttt{TCF} deletion impossibility, strict rank-certified acyclicity, and \texttt{DRed} zero-ghost completeness.
+  \item \textbf{512-Way Bit-Sliced C++20/\texttt{AVX-512F} Core \& 4-Way Parity:} A zero-dependency 917-LOC C++20/\texttt{AVX-512F} DLL sweeps \texttt{2,048} e-classes (\texttt{3,301} e-nodes) for \texttt{local-dead} nodes in \texttt{1.3954~ms} (\textbf{3,275.86$\times$} over Python, \texttt{0} mismatches), backed by \texttt{38/38} bit-exact 4-way golden vectors (Lean~4.37.0 $\leftrightarrow$ C++20/\texttt{AVX-512F} $\leftrightarrow$ Python/Z3 $\leftrightarrow$ Concrete/Exhaustive Oracle; SHA-256 \texttt{2f5ad999...9fb0e5}).
+  \item \textbf{Lossless Exhaustive Verification, Read-Only Constellation Audits \& Red-Team Hardening:} Audits \texttt{120} cyclic e-graphs (\texttt{1,235} e-nodes) with \texttt{0} lost legal DAGs and \texttt{0} cyclic leaks (vs.\ greedy cycle-breaking failing \texttt{59/101} and suboptimal on \texttt{4/101}), passes \texttt{24/24} structured benchmarks, achieves \texttt{105.22$\times$} incremental \texttt{DRed} retraction speedup, audits \texttt{3/3} live sibling repositories read-only (\texttt{0} sibling writes, preventing \texttt{+7}, \texttt{+10}, and \texttt{+104}~FLOP gaps), and blocks \texttt{12/12} red-team attacks across both Python shim and 6-tool MCP server.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.85cm, align=center, inner sep=5.5pt] (inp) at (0, 0)
+    {\sffamily\footnotesize\bfseries CFG \& Cyclic E-Graph\\[-1pt]\scriptsize Branch Guards + Intervals\\[-1pt]\scriptsize S-Expr Cyclic E-Graphs};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.35cm, align=center, inner sep=5.5pt] (flow) at (4.05, 0)
+    {\sffamily\footnotesize\bfseries Flow-Sensitive EqSat\\[-1pt]\scriptsize Galois Meet $I_1 \sqcap I_2$ (\texttt{EA1b})\\[-1pt]\scriptsize Join $(E_1 {\cap} E_2, A_1 {\sqcup} A_2)$ + Widen\\[-1pt]\scriptsize \texttt{nz}-Guarded Div (\texttt{EA2b})};
+
+  \node[draw=GRGreen, fill=white, rounded corners=3pt, text width=4.05cm, align=center, inner sep=6pt] (bhyp) at (8.80, 0)
+    {\sffamily\footnotesize\bfseries B-Hyperpath + AVX-512F + DRed\\[-1pt]\scriptsize 512-Way \texttt{local-dead} (\texttt{3,275.86$\times$})\\[-1pt]\scriptsize Preserve \texttt{TCF}, Prune Dead (\texttt{0} Lost)\\[-1pt]\scriptsize \texttt{DRed} Retraction (\texttt{105.22$\times$}, \texttt{0} Ghost)};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.20cm, align=center, inner sep=5pt] (cert) at (13.45, 0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Rank-Certified DAG\\[-1pt]\scriptsize\color{GRBody} $\mathrm{rk}(\mathrm{ch}) < \mathrm{rk}(\mathrm{par})$ (\texttt{EA4c})\\[-1pt]\scriptsize\color{GRBody} Emitted Lean 4.37.0 Certs};
+
+  \node[draw=GRGreen, fill=GRMist, rounded corners=3pt, text width=3.20cm, align=center, inner sep=5pt] (par) at (13.45, -0.85)
+    {\sffamily\footnotesize\bfseries\color{GRGreen} 4-Way Parity \& Audit\\[-1pt]\scriptsize\color{GRBody} 38/38 Vectors $\cdot$ 120 Graphs\\[-1pt]\scriptsize\color{GRBody} 3/3 Sibling Read-Only Audits};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.55cm, align=center, inner sep=5pt] (lean) at (5.05, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 Proof Tower\\[-1pt]\scriptsize 64 Audited Thms (25 Zero-Axiom) $\cdot$ 10/10 Neg.\ \texttt{rc=1}\\[-1pt]\scriptsize 28/28 Z3~5.5.0 Checks $\cdot$ 0 Mathlib $\cdot$ 0 \texttt{sorryAx}};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.05cm, align=center, inner sep=5pt] (rt) at (10.90, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} Fail-Closed MCP \& Red-Team\\[-1pt]\scriptsize\color{GRBody} 12/12 Attacks Blocked (\texttt{ATK-01}--\texttt{ATK-12})\\[-1pt]\scriptsize\color{GRBody} 3/3 Positive Controls $\cdot$ 6 \texttt{eqabs\_*} Tools};
+
+  \draw[->, color=GRInk] (inp.east) -- (flow.west);
+  \draw[->, color=GRInk] (flow.east) -- (bhyp.west);
+  \draw[->, color=AGVioletInk] (bhyp.east) -- (11.28, 0) -- (11.28, 0.85) -- (cert.west);
+  \draw[->, color=GRGreen] (bhyp.east) -- (11.28, 0) -- (11.28, -0.85) -- (par.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (5.05, -1.35) -- (7.80, -1.35) -- (7.80, -0.95);
+  \draw[->, dashed, color=GRBlue] (lean.north west) -- (4.05, -1.02);
+  \draw[<->, dashed, color=AGGoldInk] (rt.north) -- (10.90, -1.35) -- (9.65, -1.35) -- (9.65, -0.95);
+\end{tikzpicture}}
+\caption{End-to-end architecture of \textbf{EqAbsCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Unstructured CFGs and cyclic e-graphs flow through Galois reduced-product abstract interpretation, 512-way bit-sliced \texttt{AVX-512F} B-hyperpath cycle classification, justification-tracked \texttt{DRed} guard retraction, and strict rank-certified optimal DAG extraction backed by a 5-module Pure-\texttt{Init} Lean~4.37.0 tower and 4-way semantic-fidelity parity.}
+\label{fig:ea_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: Five-Module Pure-Init Lean 4.37.0 Proof Tower}
+\label{sec:theory}
+% ============================================================================
+
+EqAbsCert's five Pure-\texttt{Init} Lean~4.37.0 modules compile strictly with \texttt{-D warningAsError=true -D warn.sorry=true}, zero Mathlib dependencies, \texttt{64} audited theorems (\texttt{25} depending on the empty axiom set \texttt{[]}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Lean.ofReduceBool}), \texttt{10/10} failing kernel negative controls (\texttt{lean/neg/neg\_01..neg\_10.lean}, \texttt{rc=1}), and \texttt{28/28} Z3~5.5.0 symbolic checks (including a universal 4-class B-hypergraph IFF verification).
+
+\subsection{EA1--EA2: Flow-Sensitive Reduced-Product Equality Saturation}
+
+Modules~1--2 (\texttt{AbstractDomainCore.lean}, \texttt{21} theorems; \texttt{FlowEqSatSoundness.lean}, \texttt{11} theorems) formalize extended-integer intervals with explicit nonzero tracking (\texttt{nz}), Galois concretization $\gamma$, meet $I_1 \sqcap I_2$, join $I_1 \sqcup I_2$, and Cousot--Cousot widening over unstructured CFGs:
+
+\begin{theorem}[{Galois Reduced Product, Sound CFG Join \& Guarded Partial Rewrites (\texttt{EA1}--\texttt{EA2}); Modules~1--2}]
+Let $\sigma = (E, A)$ pair an e-graph equality set $E$ with an abstract interval environment $A$.
+\begin{enumerate}
+  \item \emph{Decreasing Rewrite \& Reduced-Product Meet (\texttt{ea1a\_\allowbreak decreasing\_\allowbreak rewrite\_\allowbreak sound}, \texttt{ea1b\_\allowbreak meet\_\allowbreak iff}, \texttt{ea1b\_\allowbreak reduced\_\allowbreak product\_\allowbreak state\_\allowbreak sound}):} Every semantics-preserving rewrite preserves $\gamma(\sigma)$, and merging equivalent classes tightens their abstract state via exact Galois meet $I_1 \sqcap I_2$ (\texttt{max lo}, \texttt{min hi}), refuting contradictory states (\texttt{reduced\_\allowbreak product\_\allowbreak empty\_\allowbreak refutation}).
+  \item \emph{CFG Join, Widening \& Guarded Division (\texttt{ea2a\_\allowbreak join\_\allowbreak union\_\allowbreak sound}, \texttt{widen\_\allowbreak union\_\allowbreak sound}, \texttt{cfg\_\allowbreak postfixpoint\_\allowbreak inductive\_\allowbreak sound}, \texttt{ea2b\_\allowbreak guarded\_\allowbreak div\_\allowbreak mul\_\allowbreak sound}):} Joining CFG paths via $(E_1 \cap E_2, A_1 \sqcup A_2)$ and widening loop headers guarantees global post-fixpoint soundness, and $(x \cdot y)/x \to y$ is sound strictly when \texttt{nz}$(A(x))$ holds ($0 \notin \gamma(A(x))$).
+  \item \emph{Refutations (\texttt{bug1a\_\allowbreak branch\_\allowbreak leaked\_\allowbreak eq\_\allowbreak refutation}, \texttt{bug1b\_\allowbreak unguarded\_\allowbreak div\_\allowbreak zero\_\allowbreak refutation}):} Both branch-leaked equalities surviving a CFG merge and unguarded division cancellation on $[-2, 3]$ are constructively refuted.
+\end{enumerate}
+\end{theorem}
+
+\subsection{EA3--EA4: Exact B-Hyperpath Classification, TCF Impossibility \& Rank-Certified DAGs}
+
+Modules~3--4 (\texttt{BHyperpathCycles.lean}, \texttt{11} theorems; \texttt{CycleExtractionAndDRed.lean}, \texttt{14} theorems) characterize cyclic e-graphs as directed B-hypergraphs $H = (C, N)$ where each e-node $n \in c$ forms a backward hyperedge $\mathrm{ch}(n) \to c$. Let $R(H')$ denote the monotone B-reachability fixpoint computed by \texttt{bReachIter}:
+
+\begin{theorem}[{Bi-Directional \texttt{local-live} IFF, \texttt{TCF} Impossibility \& Strict-Rank Acyclicity (\texttt{EA3}--\texttt{EA4}); Modules~3--4}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Exact \texttt{local-live} Characterization (\texttt{ea3a\_\allowbreak bReach\_\allowbreak imp\_\allowbreak local\_\allowbreak live}, \texttt{ea3b\_\allowbreak local\_\allowbreak live\_\allowbreak imp\_\allowbreak bReach}, \texttt{ea3\_\allowbreak local\_\allowbreak live\_\allowbreak iff}, \texttt{ea3\_\allowbreak prune\_\allowbreak local\_\allowbreak dead\_\allowbreak lossless}):} An e-node $n \in c$ participates in at least one legal acyclic extraction DAG of class $c$ \textbf{if and only if} every child class of $n$ is B-reachable without traversing $c$:
+  \[
+    \mathrm{LocalLive}(n, c) \;\Longleftrightarrow\; \mathrm{ch}(n) \subseteq R(H \setminus \{c\}).
+  \]
+  Hence pruning all \texttt{local-dead} nodes---including mutual cycles (\texttt{bug2\_\allowbreak mutual\_\allowbreak cycle\_\allowbreak local\_\allowbreak dead}) and self-loops (\texttt{self\_\allowbreak loop\_\allowbreak local\_\allowbreak dead})---is 100\% lossless.
+  \item \emph{Root-Context Pruning \& \texttt{TCF} Deletion Impossibility (\texttt{ea4a\_\allowbreak root\_\allowbreak context\_\allowbreak dead\_\allowbreak prune\_\allowbreak lossless}, \texttt{ea4b\_\allowbreak tcf\_\allowbreak deletion\_\allowbreak lossy}, \texttt{bug3\_\allowbreak heuristic\_\allowbreak break\_\allowbreak forces\_\allowbreak cost\_\allowbreak ge\_\allowbreak 11}):} Pruning \texttt{root-context-dead} nodes (local-live nodes that cannot appear in any legal acyclic DAG rooted at $r$) is likewise lossless. However, on the canonical 3-class \textbf{Topological Choice Freedom (\texttt{TCF})} graph, both mutually cyclic nodes are \texttt{root-context-live} (\texttt{tcf\_\allowbreak both\_\allowbreak root\_\allowbreak context\_\allowbreak live}) and deleting either sacrifices a legal DAG: greedy cycle-breaking drops the optimal cost-\texttt{3} DAG and forces cost $\ge 11$.
+  \item \emph{Strict Topological Rank Acyclicity (\texttt{ea4c\_\allowbreak depPath\_\allowbreak rank\_\allowbreak strict}, \texttt{ea4c\_\allowbreak strict\_\allowbreak rank\_\allowbreak forbids\_\allowbreak all\_\allowbreak cycles}, \texttt{bug4\_\allowbreak tcf\_\allowbreak min\_\allowbreak legal\_\allowbreak cost\_\allowbreak ge\_\allowbreak 3}):} An extraction assignment accompanied by a vertex rank witness satisfying $\mathrm{rk}(\mathrm{child}) < \mathrm{rk}(\mathrm{parent})$ along every chosen edge forbids all $k$-cycles ($k \ge 1$) and rejects cyclic cost cheats (\texttt{2 < 3}) via zero-axiom checker \texttt{checkExtractionCert\_sound} (Module~5, \texttt{InhabitationAndRefinement.lean}, \texttt{7} theorems).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (\texttt{EA3}--\texttt{EA4})]
+For the \texttt{local-live} IFF (\texttt{EA3}), forward soundness follows by induction on the discovery tier assigned during \texttt{bReachIter} over $H \setminus \{c\}$: assigning each class its discovery tier produces a strictly decreasing rank assignment on all descendants of $n$, guaranteeing a legal acyclic DAG rooted at $c$ that avoids re-entering $c$. Conversely, any legal acyclic DAG of $c$ choosing $n \in c$ visits strictly lower-ranked child classes without revisiting $c$, placing $\mathrm{ch}(n) \subseteq R(H \setminus \{c\})$. For \texttt{TCF} deletion impossibility (\texttt{EA4b}), the canonical 3-class e-graph (\texttt{CYC-01}: root class~$0$ with binary \texttt{add}$(1,2)$ of cost~$1$; class~$1$ with \texttt{f}$(2)$ cost~$1$ or leaf \texttt{heavy} cost~$10$; class~$2$ with \texttt{g}$(1)$ cost~$0$ or leaf \texttt{leaf} cost~$1$) admits both the optimal DAG choosing \texttt{f}$(2)$ and \texttt{leaf} (cost $1+1+1=3$) and its dual choosing \texttt{g}$(1)$ and \texttt{heavy} (cost $1+0+10=11$). Because both cyclic nodes \texttt{f}$(2)$ and \texttt{g}$(1)$ are \texttt{root-context-live}, breaking the cycle greedily on \texttt{f}$(2)$ destroys the cost-\texttt{3} DAG and forces cost $\ge 11$, while choosing both simultaneously creates a 2-cycle rejected by \texttt{EA4c}'s strict inequality $\mathrm{rk}(\mathrm{child}) < \mathrm{rk}(\mathrm{parent})$.
+\end{proof}
+
+\subsection{EA5: Incremental DRed Guard Retraction Soundness \& Completeness}
+
+Module~4 also proves \texttt{ea5\_\allowbreak dred\_\allowbreak zero\_\allowbreak ghost\_\allowbreak soundness}, \texttt{ea5\_\allowbreak dred\_\allowbreak completeness}, and \texttt{bug5\_\allowbreak ghost\_\allowbreak eq\_\allowbreak eliminated}: when a set of branch guards is retracted, over-deleting transitively dependent facts and rederiving only facts justified by surviving guards yields the exact least fixpoint of the surviving rule set with zero ghost equalities and zero lost derivations (\texttt{witness\_\allowbreak dred\_\allowbreak alternative\_\allowbreak survives\_\allowbreak ghost\_\allowbreak dies}).
+
+\begin{proof}[Proof sketch (\texttt{EA5})]
+Given initial guard set $G$ and retracted subset $R \subseteq G$, let $S = G \setminus R$ be the surviving guards and $F^*(S)$ the least monotone closure of rules whose guard lies in $S$. Phase~1 (over-deletion) removes every fact reachable from a rule whose guard lies in $R$, ensuring that every remaining un-deleted fact admits a derivation tree supported exclusively by $S$ and therefore stays inside $F^*(S)$ (zero-ghost invariant). Phase~2 (rederivation) seeds from rules in $S$ whose premises survived Phase~1 and iterates monotone immediate-consequence steps to fixpoint; by induction on derivation height in $F^*(S)$, every fact provable under $S$ is either untouched by Phase~1 or restored during Phase~2, establishing exact equality with $F^*(S)$ while touching only rules in the dependency cone of $R$.
+\end{proof}
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{lean/VerifyAxioms.lean}) and Z3~5.5.0 symbolic suite (\texttt{proofs/symbolic/verify\_eqabscert\_z3.py}). All \texttt{64} theorems carry \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, and \texttt{0}~\texttt{Lean.ofReduceBool}; \texttt{10/10} negative controls fail kernel elaboration (\texttt{rc=1}).}
+\label{tab:ea_lean}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+\jdheadrow
+\textbf{Lean 4.37.0 Module / Verification Suite} & \textbf{Theorems / Checks} & \textbf{Axiom Profile} & \textbf{Formalized Laws} & \textbf{Refuted Bugs / Controls} \\
+\midrule
+\texttt{AbstractDomainCore.lean} & 21 thms & \texttt{0} Choice / \texttt{sorryAx} & Extended interval lattice, Galois $\gamma$, \texttt{EA1b} meet & Contradictory interval refutation \\
+\texttt{FlowEqSatSoundness.lean} & 11 thms & \texttt{0} Choice / \texttt{sorryAx} & \texttt{EA1a}, \texttt{EA2a} join/widen, \texttt{EA2b} \texttt{nz}-div & \texttt{BUG1a} (leaked eq), \texttt{BUG1b} (div-0) \\
+\texttt{BHyperpathCycles.lean} & 11 thms & \texttt{0} Choice / \texttt{sorryAx} & \texttt{EA3a}--\texttt{EA3b} exact \texttt{local-live} IFF, lossless prune & \texttt{BUG2} (mutual cycle), self-loop \\
+\texttt{CycleExtractionAndDRed.lean} & 14 thms & \texttt{0} Choice / \texttt{sorryAx} & \texttt{EA4a}--\texttt{EA4c} (\texttt{TCF}, strict rank), \texttt{EA5} \texttt{DRed} & \texttt{BUG3} (3 vs 11), \texttt{BUG4} (2<3), \texttt{BUG5} \\
+\texttt{InhabitationAndRefinement.lean} & 7 thms & \textbf{Zero-axiom checker} & \texttt{checkExtractionCert\_sound} + 6 witnesses & TCF opt accept vs.\ cyclic reject \\
+\midrule
+\texttt{lean/neg/neg\_01..neg\_10.lean} & 10 neg.\ controls & Kernel \texttt{rc=1} (10/10) & Rejects false join, \texttt{TCF}, rank, ghost claims & 0 false accepts \\
+\texttt{proofs/symbolic/verify\_eqabscert\_z3.py} & 28 Z3~5.5.0 checks & 28/28 PASS (SAT+UNSAT) & \texttt{EA1a}--\texttt{EA5} + universal 4-class IFF & \texttt{BUG1a}--\texttt{BUG5} concrete witnesses \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{512-Way Bit-Sliced AVX-512F Engine and 4-Way Semantic Parity}
+\label{sec:systems}
+% ============================================================================
+
+Evaluating \texttt{EA3}'s exact \texttt{local-live} criterion $\mathrm{ch}(n) \subseteq R(H \setminus \{c\})$ across $C$ e-classes naively requires $C$ independent B-reachability fixpoints. EqAbsCert's zero-dependency 917-LOC C++20/\texttt{AVX-512F} DLL (\texttt{csrc/\allowbreak eqabscert\_\allowbreak core.cpp}, v1.0.0, MSVC VS~2022 \texttt{/O2 /arch:AVX512 /fp:precise /std:c++20}) transposes the exclusion dimension into 512-bit \texttt{ZMM} lanes (\texttt{eqabs\_\allowbreak local\_\allowbreak dead\_\allowbreak sweep\_\allowbreak avx512}): each tile evaluates \texttt{512} excluded target classes $H \setminus \{c_0\}, \dots, H \setminus \{c_{511}\}$ simultaneously in lockstep using \texttt{\_mm512\_\allowbreak and\_\allowbreak si512}, \texttt{\_mm512\_\allowbreak andnot\_\allowbreak si512}, \texttt{\_mm512\_\allowbreak or\_\allowbreak si512}, and \texttt{\_mm512\_\allowbreak cmpneq\_\allowbreak epi64\_\allowbreak mask}, alongside vectorized interval join/meet (\texttt{\_mm512\_\allowbreak min\_\allowbreak epi64}, \texttt{\_mm512\_\allowbreak max\_\allowbreak epi64}), strict rank-DAG verification (\texttt{eqabs\_\allowbreak verify\_\allowbreak rank\_\allowbreak dag}), and canonical FIPS~180-4 SHA-256 (\texttt{eqabs\_\allowbreak sha256\_\allowbreak canonical}).
+
+To eliminate specification-to-binary translation drift \cite{hansen2026translation}, EqAbsCert enforces 4-way semantic-fidelity parity over \textbf{38/38} Lean-emitted golden vectors (\texttt{artifacts/\allowbreak golden\_\allowbreak vectors.json}, SHA-256 \texttt{2f5ad999...9fb0e5}: \texttt{12} interval, \texttt{4} CFG join, \texttt{8} B-hypergraph, \texttt{8} extraction certificate, and \texttt{6} \texttt{DRed} vectors) across Pure-\texttt{Init} Lean~4.37.0, the compiled C++20/\texttt{AVX-512F} DLL, Python/Z3, and an independent concrete interpreter + exhaustive DAG enumerator, achieving \textbf{0 mismatches}. Moreover, \texttt{src/eqabscert/\allowbreak lean\_\allowbreak emitter.py} emits standalone Pure-\texttt{Init} Lean~4.37.0 proof artifacts for both certified cyclic-e-graph extractions (binding the selected e-nodes, topological ranks, exact DAG cost, and canonical SHA-256 digest) and \texttt{DRed} guard retractions; these emitted files are checked live by the Lean~4.37.0 kernel inside the 21-test \texttt{pytest} suite with zero disallowed axioms.
+
+% ============================================================================
+\section{Empirical Evaluation: Cohorts A, B, and C}
+\label{sec:eval}
+% ============================================================================
+
+All benchmarks ran strictly on CPU (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, \texttt{0~B} GPU, Ollama \texttt{size\_\allowbreak vram = 0}) on AMD Ryzen~7 9800X3D (Windows~11, Python~3.14.10) and are recorded in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json}.
+
+\subsection{Cohort A: Exhaustive 120-Graph Cyclic Audit \& 24/24 Structured Suite}
+
+On an exhaustive audit of \textbf{120} cyclic e-graphs (\texttt{101} extractable, \texttt{1,235} total e-nodes; Table~\ref{tab:ea_cohort_a}), EqAbsCert identifies and prunes \texttt{409} \texttt{local-dead} and \texttt{328} \texttt{root-context-dead} e-nodes while preserving all \texttt{39} \texttt{TCF} nodes, achieving \textbf{0 lost legal DAGs}, \textbf{0 cyclic leaks}, and \textbf{0 parity or cost mismatches} against exhaustive acyclic DAG enumeration. By contrast, a standard greedy cycle-breaker \textbf{failed completely on 59/101} extractable graphs and returned \textbf{suboptimal costs on 4/101}.
+
+EqAbsCert also passes \textbf{24/24} structured benchmarks across four groups (Table~\ref{tab:ea_cohort_a}): \texttt{8} flow-CFG cases (\texttt{CFG-01}--\texttt{CFG-08}: guarded vs.\ unguarded division, diamond equality drop, reduced-product tightening $[4,10]$, strictly negative guard, straddling-zero block $[-3,3]$, 8-iteration Cousot--Cousot widening, dead-branch bottom preservation, and common-equality merge), \texttt{8} cyclic e-graph cases (\texttt{CYC-01}--\texttt{CYC-08}: canonical \texttt{TCF} cost \texttt{3} vs.\ greedy \texttt{11}, double-\texttt{TCF} cost \texttt{5} vs.\ greedy \texttt{22}, mutual cycle, \texttt{root-context-dead} isolation, and shared-DAG CSE cost \texttt{7} vs.\ leaf \texttt{9}), \texttt{4} combined CFG+extraction pipelines (\texttt{PIPE-01}--\texttt{PIPE-04}), and \texttt{4} \texttt{DRed} retraction suites (\texttt{DRED-01}--\texttt{DRED-04}).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~A exhaustive 120-graph cyclic e-graph audit and 24-benchmark structured suite (\texttt{artifacts/phase1\_report.json}). EqAbsCert achieves \texttt{0} lost legal DAGs and \texttt{0} cyclic leaks across all \texttt{1,235} audited e-nodes while passing \texttt{24/24} structured CFG, cycle, pipeline, and \texttt{DRed} benchmarks.}
+\label{tab:ea_cohort_a}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcll@{}}
+\toprule
+\jdheadrow
+\textbf{Cohort A Audit / Benchmark Group} & \textbf{Scope / Pass} & \textbf{Formal Laws Exercised} & \textbf{Verified Quantitative Outcomes} \\
+\midrule
+\jdbestrow
+Exhaustive Small Cyclic E-Graphs & 120 graphs (101 extr.) & \texttt{EA3a}--\texttt{EA4c} & 409 local-dead + 328 root-dead pruned; 39 \texttt{TCF} kept; \textbf{0 lost DAGs}, \textbf{0 leaks} (greedy: 59 fail, 4 subopt.) \\
+Flow-Sensitive CFG (\texttt{CFG-01..08}) & 8 / 8 PASS & \texttt{EA1a}--\texttt{EA2b} & Meets $[4,10]$, blocks $[-3,3]$ div-0, drops leaked $x{=}y$, 8-iter widening $[10,+\infty)$ \\
+Cyclic E-Graphs (\texttt{CYC-01..08}) & 8 / 8 PASS & \texttt{EA3}--\texttt{EA4c} & \texttt{TCF} opt \texttt{3} vs.\ greedy \texttt{11}; double-\texttt{TCF} \texttt{5} vs.\ \texttt{22}; shared CSE \texttt{7} vs.\ leaf \texttt{9} \\
+Combined Pipelines (\texttt{PIPE-01..04}) & 4 / 4 PASS & \texttt{EA1}--\texttt{EA5} & Guarded \texttt{EA2b} cost \texttt{1} vs.\ unguarded fallback \texttt{10}; \texttt{DRed} retracts shortcut safely \\
+\texttt{DRed} Retraction (\texttt{DRED-01..04}) & 4 / 4 PASS & \texttt{EA5} (\texttt{BUG5}) & Zero-ghost retraction; rescues shared derivations; 50-fact CFG scans \texttt{10/51} rules \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Cohort B: 3,275.86$\times$ AVX-512F Scaling, 105.22$\times$ DRed \& Read-Only Constellation Audits}
+
+Table~\ref{tab:ea_scale} details Cohort~B's two scaling regimes. Because each 512-bit \texttt{ZMM} lane advances 512 excluded-class fixpoints simultaneously, the C++20/\texttt{AVX-512F} \texttt{local-dead} sweep grows sub-quadratically up to \texttt{2,048} e-classes (\texttt{3,301} e-nodes, \texttt{907} \texttt{local-dead} pruned), finishing in \textbf{1.3954~ms} vs.\ \texttt{4,571.1374~ms} in Pure-Python (\textbf{3,275.86$\times$}, \texttt{0} mismatches). On multi-branch CFG guard retraction, incremental \texttt{DRed} scans a constant \texttt{10} affected rules regardless of total graph size, accelerating 2,000-branch (\texttt{8,001}-rule) retraction from \texttt{2.3675~ms} to \textbf{0.0225~ms} (\textbf{105.22$\times$}, \texttt{0} ghosts).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B 512-way bit-sliced \texttt{AVX-512F} \texttt{local-dead} sweep scaling (\texttt{0} parity mismatches) and incremental \texttt{DRed} guard retraction scaling (\texttt{0} ghosts, constant \texttt{10} affected rules scanned) from \texttt{artifacts/phase1\_report.json}.}
+\label{tab:ea_scale}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+\jdheadrow
+\textbf{Benchmark Regime} & \textbf{Graph Scale} & \textbf{Pruned / Scanned} & \textbf{EqAbsCert Fast (ms)} & \textbf{Baseline (ms)} & \textbf{Speedup} & \textbf{Exact Parity} \\
+\midrule
+\texttt{AVX-512F} \texttt{local-dead} & 64 cl / 107 nd & 32 dead & 0.0536 & 4.6524 & 86.80$\times$ & 0 mismatches \\
+\texttt{AVX-512F} \texttt{local-dead} & 128 cl / 207 nd & 57 dead & 0.0917 & 16.1278 & 175.88$\times$ & 0 mismatches \\
+\texttt{AVX-512F} \texttt{local-dead} & 256 cl / 414 nd & 116 dead & 0.1632 & 68.7279 & 421.13$\times$ & 0 mismatches \\
+\texttt{AVX-512F} \texttt{local-dead} & 512 cl / 819 nd & 220 dead & 0.3346 & 273.0417 & 816.02$\times$ & 0 mismatches \\
+\texttt{AVX-512F} \texttt{local-dead} & 1024 cl / 1643 nd & 446 dead & 0.4035 & 1,110.6717 & 2,752.59$\times$ & 0 mismatches \\
+\jdbestrow
+\texttt{AVX-512F} \texttt{local-dead} & \textbf{2048 cl / 3301 nd} & \textbf{907 dead} & \textbf{1.3954} & 4,571.1374 & \textbf{3,275.86$\times$} & \textbf{0 mismatches} \\
+\midrule
+Incremental \texttt{DRed} Retract & 100 br / 401 rules & 10 scanned & 0.0092 & 0.1097 & 11.92$\times$ & 0 ghosts \\
+Incremental \texttt{DRed} Retract & 500 br / 2001 rules & 10 scanned & 0.0095 & 0.5776 & 60.80$\times$ & 0 ghosts \\
+\jdbestrow
+Incremental \texttt{DRed} Retract & \textbf{2000 br / 8001 rules} & \textbf{10 scanned} & \textbf{0.0225} & 2.3675 & \textbf{105.22$\times$} & \textbf{0 ghosts} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+EqAbsCert also conducts strictly read-only live audits (\texttt{0} sibling writes) across three sibling verification repositories (Table~\ref{tab:ea_constellation}): on cyclic e-graphs extracted from \texttt{dred-egglog}, \texttt{sqlcert-frontier}, and \texttt{einsumcert-frontier}, EqAbsCert losslessly prunes 44\%--50\% of e-nodes while preserving \texttt{2} \texttt{TCF} nodes per graph, preventing greedy cycle-breaking optimality losses of \textbf{+7}, \textbf{+10}, and \textbf{+104~FLOPs} respectively.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B read-only constellation audit across three live sibling repositories (\texttt{0} sibling writes, verified source SHA-256 digests).}
+\label{tab:ea_constellation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+\jdheadrow
+\textbf{Audited Sibling Repo} & \textbf{Nodes Before} & \textbf{After Lossless} & \textbf{Local-Dead} & \textbf{Root-Dead} & \textbf{TCF Kept} & \textbf{EqAbsCert Opt.} & \textbf{Greedy Broken} & \textbf{Gap Prevented} \\
+\midrule
+\texttt{dred-egglog} & 9 & 5 & 4 & 0 & 2 & \textbf{4} & 11 & \textbf{+7 cost} \\
+\texttt{sqlcert-frontier} & 10 & 5 & 3 & 2 & 2 & \textbf{7} & 17 & \textbf{+10 cost} \\
+\jdbestrow
+\texttt{einsumcert-frontier} & 9 & 5 & 3 & 1 & 2 & \textbf{216 FLOPs} & 320 FLOPs & \textbf{+104 FLOPs} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Cohort C: 12/12 Adversarial Red-Team Suite, Positive Controls \& API Surface}
+
+EqAbsCert ships both a drop-in Python API (\texttt{eqabscert.\allowbreak saturate\_\allowbreak cfg}, \texttt{eqabscert.\allowbreak extract\_\allowbreak certified}, \texttt{eqabscert.\allowbreak retract\_\allowbreak guard}) and a zero-dependency stdio JSON-RPC~2.0 MCP server (\texttt{eqabscert-mcp}) exposing \texttt{6} fail-closed \texttt{eqabs\_*} verification tools alongside strict schema validation and canonical SHA-256 digest checks. Cohort~C subjects both interfaces to \texttt{12} adversarial soundness, forgery, and tampering attacks (\texttt{ATK-01}--\texttt{ATK-12}) plus \texttt{3} positive controls (Table~\ref{tab:ea_redteam}). Every attack (\textbf{12/12}) fails closed identically across both Python shim and MCP adapter while all \textbf{3/3} positive controls are accepted and accompanied by machine-checkable Lean~4.37.0 certificates.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.06}
+\caption{Cohort~C adversarial red-team matrix (\texttt{12/12} blocked fail-closed across both Python shim and 6-tool JSON-RPC~2.0 MCP adapter; \texttt{3/3} positive controls accepted; \texttt{artifacts/phase1\_report.json}).}
+\label{tab:ea_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcllcc@{}}
+\toprule
+\jdheadrow
+\textbf{Attack ID} & \textbf{Law / Bug} & \textbf{Adversarial Input / Forgery Attempt} & \textbf{Verified Fail-Closed Refusal Diagnostic} & \textbf{Shim} & \textbf{MCP} \\
+\midrule
+\texttt{ATK-01} & \texttt{BUG1a} & Branch-leaked equality $x = y$ claimed valid post-merge & Branch-leaked equalities rejected at CFG join & Blocked & Blocked \\
+\texttt{ATK-02} & \texttt{BUG1b} & Unguarded $(x \cdot y)/x \to y$ on interval $[-2, 3]$ & $0 \in \gamma(A(x))$, \texttt{nz = False} rejected & Blocked & Blocked \\
+\texttt{ATK-03} & \texttt{BUG2} & \texttt{local-dead} mutual cycle $0 \leftrightarrow 1$ claimed realizable & \texttt{local-dead} e-nodes \texttt{[0, 1]} rejected & Blocked & Blocked \\
+\texttt{ATK-04} & \texttt{BUG3} & Greedy cycle-breaker deletes \texttt{TCF} optimal branch & Lossy pruning cost \texttt{11 > 3} optimal rejected & Blocked & Blocked \\
+\texttt{ATK-05} & \texttt{BUG4} & Cyclic extraction claiming cost \texttt{2 < 3} without rank & Strict rank violation \texttt{rk[1]=1 >= rk[2]=0} & Blocked & Blocked \\
+\texttt{ATK-06} & \texttt{BUG5} & Stale ghost equality surviving after guard retraction & Ghost fact \texttt{[0]} post-retraction rejected & Blocked & Blocked \\
+\texttt{ATK-07} & \texttt{EA4c} & Equal-rank forgery $\mathrm{rk}(\mathrm{child}) = \mathrm{rk}(\mathrm{parent})$ & Equal-rank violation \texttt{rk[2]=1 == rk[1]=1} & Blocked & Blocked \\
+\texttt{ATK-08} & \texttt{EA2a} & Unsound CFG join shrinking $[0,5] \cup [6,10] \to [0,6]$ & Join shrinkage vs.\ required $[0,10]$ rejected & Blocked & Blocked \\
+\texttt{ATK-09} & \texttt{EA1b} & Contradictory interval $[5, 2]$ injected as non-bottom & Contradictory interval $[5, 2]$ rejected & Blocked & Blocked \\
+\texttt{ATK-10} & \texttt{EA3/4} & Out-of-bounds child class \texttt{99} / missing root class & OOB class \texttt{99} (\texttt{num\_classes=3}) rejected & Blocked & Blocked \\
+\texttt{ATK-11} & \texttt{EA4a} & \texttt{root-context-dead} node forged as live for root \texttt{0} & Forged \texttt{root-context-live} e-node \texttt{2} rejected & Blocked & Blocked \\
+\texttt{ATK-12} & \texttt{SCI} & 1-bit tampered \texttt{golden\_vectors.json} SHA-256 digest & Digest mismatch vs.\ \texttt{2f5ad999...9fb0e5} & Blocked & Blocked \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Honest Scope Boundaries and Limitations}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Non-Relational Abstract Domain:} EqAbsCert's verified abstract domain in \texttt{v1.0.0} is extended-integer intervals plus explicit \texttt{nz} tracking coupled to e-graph equalities. Relational numerical domains (octagons, polyhedra, bitvector congruence intervals with wraparound) are outside \texttt{v1.0.0}.
+  \item \textbf{Exact DAG Extraction Complexity on Dense TCF Graphs:} While \texttt{local-dead} and \texttt{root-context-dead} pruning are polynomial and massively accelerated via 512-way \texttt{AVX-512F} bit-slicing, optimal shared-DAG extraction over arbitrary residual \texttt{TCF} cores remains NP-hard in the worst case; EqAbsCert emits strict-rank certificates checking any candidate DAG in linear time independent of search cost.
+  \item \textbf{Structured Guarded Rewrite Grammar:} The flow-sensitive CFG saturator and \texttt{DRed} retraction layer target structured scalar integer IR and explicit guard-tagged Datalog/e-graph rules rather than pointer-aliasing memory models or arbitrary heap side effects.
+  \item \textbf{Hardware Portability:} The \texttt{AVX-512F} sweep targets x86-64 CPUs supporting \texttt{AVX-512F} (e.g., AMD Zen~4/5, Intel Xeon/Skylake-X+); systems without \texttt{AVX-512F} automatically fall back to exact bit-identical scalar/Python execution.
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU, Ollama \texttt{size\_vram=0}); AMD Ryzen~7 9800X3D, MSVC VS~2022 C++20/\texttt{AVX-512F}.}
+  \jdreportrow{Formal Proofs}{64 Pure-\texttt{Init} Lean~4.37.0 theorems (\texttt{25} zero-axiom, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{Classical.choice}, 0~\texttt{Lean.ofReduceBool}), 10/10 failing neg.\ controls (\texttt{rc=1}), 28/28 Z3~5.5.0 checks.}
+  \jdreportrow{Native Core \& Parity}{3,275.86$\times$ 512-way \texttt{AVX-512F} \texttt{local-dead} sweep (\texttt{1.395~ms} on 2,048 classes); 105.22$\times$ \texttt{DRed} retraction; 38/38 4-way parity (SHA-256 \texttt{2f5ad999...9fb0e5}).}
+  \jdreportrow{Empirical Scope}{120 cyclic graphs (0 lost DAGs, 0 cyclic leaks vs.\ 59/101 greedy fails); 24/24 structured benchmarks; 3/3 read-only sibling audits; 12/12 red-team blocked; 21/21 \texttt{pytest}.}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean~4.37.0 modules, axiom audits, golden-vector emissions, Z3 checks, C++20/\texttt{AVX-512F} native kernels, and three benchmark cohorts reproduce strictly on CPU via \texttt{lake -d lean build}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run --no-sync python proofs/symbolic/verify\_eqabscert\_z3.py}, \texttt{uv run --no-sync python bench/run\_all\_cohorts.py}, and \texttt{uv run --no-sync pytest -v} (\texttt{21} tests including live Lean~4.37.0 certificate verification, \texttt{0} \texttt{ruff}/\texttt{ty} diagnostics).}
+
+\natavail{Code, proof, and data availability}{All source code, five Pure-\texttt{Init} Lean~4.37.0 proof modules, 10 failing negative controls, Z3 verification scripts, C++20/\texttt{AVX-512F} sources, and sealed \texttt{golden\_vectors.json} + \texttt{phase1\_report.json} receipts are archived at \url{https://github.com/inSeas0n/eqabscert-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25314335}{10.5281/zenodo.25314335}; Concept DOI \href{https://doi.org/10.5281/zenodo.25314334}{10.5281/zenodo.25314334}~\cite{endres2026eqabscert}). Code is licensed under MIT, formal proofs and golden vectors under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}, \url{https://jordanendres.com}). Built with AI engineering assistance from Gemini~4 Neon~xHigh; all 64 Lean~4.37.0 theorems, 10 failing negative controls, 28 Z3~5.5.0 symbolic checks, C++20/\texttt{AVX-512F} bit-sliced kernels, and 4-way differential parity benchmarks were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{floweqsat2026}
+R.~Arbore, A.~Cheung, and M.~Willsey, ``Equality saturation as an abstract interpretation,'' \emph{arXiv preprint arXiv:2612.00698}, 2026.
+
+\bibitem{bhyperpath2026}
+B.~Sun, J.~Ye, and H.~Li, ``Not all e-graph cycles are equal: Identifying removable cycles for extraction,'' \emph{arXiv preprint arXiv:2612.04180}, 2026.
+
+\bibitem{hansen2026translation}
+A.~Bastounis, F.~Circelli, and A.~C. Hansen, ``Navier--Stokes lost in translation: Why Lean verification of AI autoformalisation does not guarantee correct natural language proofs,'' \emph{arXiv preprint arXiv:2610.08144}, 2026.
+
+\bibitem{willsey2021egg}
+M.~Willsey, C.~Nandi, Y.~R. Wang, O.~Flatt, Z.~Tatlock, and P.~Panchekha, ``\texttt{egg}: Fast and extensible equality saturation,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~5, no.~POPL, pp.~1--29, 2021.
+
+\bibitem{zhang2023egglog}
+Y.~Zhang, Y.~R. Wang, O.~Flatt, D.~Cao, P.~Zucker, E.~Rosenthal, Z.~Tatlock, and M.~Willsey, ``Better together: Unifying Datalog and equality saturation,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~7, no.~PLDI, pp.~468--492, 2023.
+
+\bibitem{cousot1977abstract}
+P.~Cousot and R.~Cousot, ``Abstract interpretation: A unified lattice model for static analysis of programs by construction or approximation of fixpoints,'' in \emph{Proc.\ POPL}, ACM, 1977, pp.~238--252.
+
+\bibitem{gupta1993dred}
+A.~Gupta, I.~S. Mumick, and V.~S. Subrahmanian, ``Maintaining views incrementally,'' in \emph{Proc.\ ACM SIGMOD}, 1993, pp.~157--166.
+
+\bibitem{gallo1993directed}
+G.~Gallo, G.~Longo, S.~Pallottino, and S.~Nguyen, ``Directed hypergraphs and applications,'' \emph{Discrete Applied Mathematics}, vol.~42, no.~2--3, pp.~177--201, 1993.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{endres2026eqabscert}
+J.~D. Endres, ``EqAbsCert (\texttt{v1.0.0}): Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation \& Lossless B-Hyperpath E-Graph Cycle Certifier,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314335.
+\end{thebibliography}
+}
+
+\balance
+\end{document}

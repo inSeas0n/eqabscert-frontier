@@ -20,3 +20,6 @@
 *.exe binary
 *.lib binary
 *.obj binary
+*.tex text eol=lf
+*.sty text eol=lf
+*.pdf binary

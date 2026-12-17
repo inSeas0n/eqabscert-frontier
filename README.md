@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal & Tools](https://jordanendres.com/systems#math-abstract) · `E-Graphs, Data, Prob & Tools` · Related: [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`datalog-guard-frontier`](https://github.com/inSeas0n/datalog-guard-frontier) · [`sqlcert-frontier`](https://github.com/inSeas0n/sqlcert-frontier) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/eqabscert-frontier) · [Preprint PDF](https://jordanendres.com/papers/eqabscert-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 # EqAbsCert `v1.0.0`
 
 **Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation & Lossless B-Hyperpath E-Graph Cycle Certifier**
