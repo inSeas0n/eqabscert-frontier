@@ -4,6 +4,14 @@ type: software
 title: "EqAbsCert: Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation and Lossless B-Hyperpath E-Graph Cycle Certifier"
 version: "1.0.0"
 date-released: "2026-12-16"
+doi: "10.5281/zenodo.25314335"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25314335"
+    description: "Zenodo archival DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25314334"
+    description: "Zenodo concept DOI representing all versions (latest release)"
 license:
   - MIT
   - CC0-1.0

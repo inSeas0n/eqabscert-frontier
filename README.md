@@ -19,6 +19,7 @@
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0_Pure--Init-success.svg)](lean/lean-toolchain)
 [![GPU Usage: 0 B](https://img.shields.io/badge/GPU_VRAM-0_B_CPU--Only-informational.svg)](artifacts/phase1_report.json)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314335.svg)](https://doi.org/10.5281/zenodo.25314335)
 `EqAbsCert` unifies **flow-sensitive abstract-interpretation equality saturation over unstructured CFGs** (arXiv:2612.00698) with **lossless B-hypergraph e-graph cycle classification and topological-rank optimal DAG extraction** (arXiv:2612.04180) and **incremental justification-tracked DRed guard retraction**, backed by a **zero-Mathlib Pure-`Init` Lean `4.37.0` proof tower**, a **512-way bit-sliced C++20/AVX-512F native verification kernel**, a **4-way semantic-fidelity refinement harness**, a drop-in Python API + CLI, and a zero-dependency JSON-RPC 2.0 MCP server.
 
 ---
