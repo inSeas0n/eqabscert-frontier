@@ -1,3 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="eqabscert-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal & Tools](https://jordanendres.com/systems#math-abstract) · `E-Graphs, Data, Prob & Tools` · Related: [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`datalog-guard-frontier`](https://github.com/inSeas0n/datalog-guard-frontier) · [`sqlcert-frontier`](https://github.com/inSeas0n/sqlcert-frontier) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # EqAbsCert `v1.0.0`
 
 **Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation & Lossless B-Hyperpath E-Graph Cycle Certifier**

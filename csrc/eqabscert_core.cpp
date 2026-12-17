@@ -44,12 +44,22 @@ inline void free_aligned64(void* ptr) {
 #endif
 }
 
+#if defined(_MSC_VER) || defined(__AVX512F__)
+#define EQABS_USE_AVX512F 1
+using EqAbsVec512 = __m512i;
+#else
+#define EQABS_USE_AVX512F 0
+struct alignas(64) EqAbsVec512 {
+    uint64_t w[8];
+};
+#endif
+
 struct AlignedVecBuffer {
-    __m512i* data = nullptr;
+    EqAbsVec512* data = nullptr;
     size_t count = 0;
 
     explicit AlignedVecBuffer(size_t n) : count(n) {
-        data = static_cast<__m512i*>(alloc_aligned64(n * sizeof(__m512i)));
+        data = static_cast<EqAbsVec512*>(alloc_aligned64(n * sizeof(EqAbsVec512)));
     }
     ~AlignedVecBuffer() {
         free_aligned64(data);
@@ -325,11 +335,16 @@ EQABS_API int32_t eqabs_b_reach_without_avx512(
         return -3;
     }
 
+#if EQABS_USE_AVX512F
     const __m512i zero = _mm512_setzero_si512();
     for (size_t v = 0; v < num_vecs; ++v) {
         _mm512_store_si512(reach_prev.data + v, zero);
         _mm512_store_si512(reach_next.data + v, zero);
     }
+#else
+    memset(reach_prev.data, 0, num_vecs * sizeof(EqAbsVec512));
+    memset(reach_next.data, 0, num_vecs * sizeof(EqAbsVec512));
+#endif
     for (int32_t c = 0; c < num_classes; ++c) {
         out_reach_mask[c] = 0;
         out_discovery_tiers[c] = -1;
@@ -339,9 +354,13 @@ EQABS_API int32_t eqabs_b_reach_without_avx512(
     auto* next_u64 = reinterpret_cast<uint64_t*>(reach_next.data);
 
     for (int32_t tier = 1; tier <= num_classes; ++tier) {
+#if EQABS_USE_AVX512F
         for (size_t v = 0; v < num_vecs; ++v) {
             _mm512_store_si512(reach_next.data + v, _mm512_load_si512(reach_prev.data + v));
         }
+#else
+        memcpy(reach_next.data, reach_prev.data, num_vecs * sizeof(EqAbsVec512));
+#endif
 
         for (int32_t i = 0; i < num_nodes; ++i) {
             const int32_t h = node_heads[i];
@@ -369,6 +388,7 @@ EQABS_API int32_t eqabs_b_reach_without_avx512(
             }
         }
 
+#if EQABS_USE_AVX512F
         __mmask8 diff_mask = 0;
         for (size_t v = 0; v < num_vecs; ++v) {
             const __m512i vp = _mm512_load_si512(reach_prev.data + v);
@@ -379,6 +399,20 @@ EQABS_API int32_t eqabs_b_reach_without_avx512(
         if (diff_mask == 0) {
             break;
         }
+#else
+        bool changed = false;
+        for (size_t v = 0; v < num_vecs; ++v) {
+            for (int w = 0; w < 8; ++w) {
+                if (reach_prev.data[v].w[w] != reach_next.data[v].w[w]) {
+                    changed = true;
+                    reach_prev.data[v].w[w] = reach_next.data[v].w[w];
+                }
+            }
+        }
+        if (!changed) {
+            break;
+        }
+#endif
     }
 
     for (int32_t c = 0; c < num_classes; ++c) {
@@ -468,15 +502,17 @@ EQABS_API int32_t eqabs_local_dead_sweep_avx512(
         return -3;
     }
 
+#if EQABS_USE_AVX512F
     const __m512i zero = _mm512_setzero_si512();
     const __m512i all_ones = _mm512_set1_epi64(-1ll);
+#endif
     std::vector<int32_t> worklist;
     std::vector<int32_t> next_worklist;
     worklist.reserve(static_cast<size_t>(num_classes));
     next_worklist.reserve(static_cast<size_t>(num_classes));
     std::vector<uint8_t> in_next(static_cast<size_t>(num_classes), 0);
 
-    /* Process 512 forbidden classes simultaneously per AVX-512F __m512i register tile! */
+    /* Process 512 forbidden classes simultaneously per 512-bit bitset tile! */
     for (int32_t c_base = 0; c_base < num_classes; c_base += 512) {
         const int32_t tile_len = std::min(512, num_classes - c_base);
 
@@ -485,6 +521,7 @@ EQABS_API int32_t eqabs_local_dead_sweep_avx512(
         for (int32_t k = 0; k < tile_len; ++k) {
             tile_valid_u64[k >> 6] |= (1ull << (k & 63));
         }
+#if EQABS_USE_AVX512F
         const __m512i tile_valid = _mm512_load_si512(tile_valid_u64);
 
         worklist.clear();
@@ -548,6 +585,70 @@ EQABS_API int32_t eqabs_local_dead_sweep_avx512(
             }
             worklist.swap(next_worklist);
         }
+#else
+        worklist.clear();
+        for (int32_t u = 0; u < num_classes; ++u) {
+            EqAbsVec512 fmask{};
+            for (int w = 0; w < 8; ++w) fmask.w[w] = tile_valid_u64[w];
+            if (u >= c_base && u < c_base + tile_len) {
+                const int32_t k = u - c_base;
+                fmask.w[k >> 6] &= ~(1ull << (k & 63));
+            }
+            forbid_masks.data[u] = fmask;
+            if (has_leaf[static_cast<size_t>(u)]) {
+                reach.data[u] = fmask;
+                uint64_t any = 0;
+                for (int w = 0; w < 8; ++w) any |= fmask.w[w];
+                if (any != 0) worklist.push_back(u);
+            } else {
+                for (int w = 0; w < 8; ++w) reach.data[u].w[w] = 0;
+            }
+        }
+        while (!worklist.empty()) {
+            next_worklist.clear();
+            for (int32_t changed_u : worklist) {
+                const int32_t ds = dep_offsets[static_cast<size_t>(changed_u)];
+                const int32_t de = dep_offsets[static_cast<size_t>(changed_u) + 1u];
+                for (int32_t di = ds; di < de; ++di) {
+                    const int32_t nidx = dep_nodes[static_cast<size_t>(di)];
+                    const int32_t h = node_heads[nidx];
+                    const EqAbsVec512& old_h = reach.data[h];
+                    const EqAbsVec512& fmask_h = forbid_masks.data[h];
+                    bool eq_full = true;
+                    for (int w = 0; w < 8; ++w) {
+                        if (old_h.w[w] != fmask_h.w[w]) { eq_full = false; break; }
+                    }
+                    if (eq_full) continue;
+                    EqAbsVec512 acc = fmask_h;
+                    const int32_t cs = child_offsets[nidx];
+                    const int32_t ce = child_offsets[nidx + 1];
+                    for (int32_t cj = cs; cj < ce; ++cj) {
+                        const EqAbsVec512& ch = reach.data[child_indices[cj]];
+                        uint64_t any = 0;
+                        for (int w = 0; w < 8; ++w) {
+                            acc.w[w] &= ch.w[w];
+                            any |= acc.w[w];
+                        }
+                        if (any == 0) break;
+                    }
+                    bool changed = false;
+                    for (int w = 0; w < 8; ++w) {
+                        const uint64_t m = old_h.w[w] | acc.w[w];
+                        if (m != old_h.w[w]) {
+                            reach.data[h].w[w] = m;
+                            changed = true;
+                        }
+                    }
+                    if (changed && !in_next[static_cast<size_t>(h)]) {
+                        in_next[static_cast<size_t>(h)] = 1;
+                        next_worklist.push_back(h);
+                    }
+                }
+            }
+            for (int32_t h : next_worklist) in_next[static_cast<size_t>(h)] = 0;
+            worklist.swap(next_worklist);
+        }
+#endif
 
         /* Classify every non-leaf node whose head lies in [c_base, c_base + tile_len). */
         for (int32_t k = 0; k < tile_len; ++k) {
@@ -591,7 +692,9 @@ EQABS_API int32_t eqabs_local_dead_sweep_avx512(
         }
     }
 
+#if EQABS_USE_AVX512F
     (void)all_ones;
+#endif
     return 0;
 }
 
@@ -701,6 +804,7 @@ EQABS_API int32_t eqabs_interval_join_meet_batch(
     }
 
     int32_t i = 0;
+#if EQABS_USE_AVX512F
     for (; i + 8 <= count; i += 8) {
         bool all_finite_non_bot = true;
         for (int k = 0; k < 8; ++k) {
@@ -754,6 +858,7 @@ EQABS_API int32_t eqabs_interval_join_meet_batch(
             }
         }
     }
+#endif
     for (; i < count; ++i) {
         out_meet[i] = scalar_meet(lhs[i], rhs[i]);
         out_join[i] = scalar_join(lhs[i], rhs[i]);
