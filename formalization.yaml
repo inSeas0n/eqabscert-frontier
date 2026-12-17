@@ -1,0 +1,312 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "EqAbsCert: Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation and Lossless B-Hyperpath E-Graph Cycle Certifier"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all five core law families
+    (EA1-EA5, 28 audited headline theorems in Challenge.lean, 64 total positive audited theorems
+    across 5 proof modules): decreasing rewrite soundness and exact Galois reduced-product interval
+    meet I1 cap I2 (EA1), sound CFG join (E1 cap E2, A1 cup A2), Cousot-Cousot widening, global
+    post-fixpoint inductive invariance, nz(A(x))-guarded division cancellation, and BUG1a/BUG1b
+    refutations (EA2), exact bi-directional B-hyperpath local-live IFF characterization, lossless
+    local-dead pruning, and BUG2 mutual-cycle / self-loop refutations (EA3), lossless
+    root-context-dead pruning, constructive Topological Choice Freedom (TCF) deletion impossibility
+    (BUG3), strict topological-rank acyclicity forbidding all directed cycles of any length >= 1
+    (BUG4), and executable rank-certified DAG checker soundness (EA4), plus incremental
+    justification-tracked DRed guard retraction zero-ghost soundness, completeness, and BUG5
+    refutation (EA5). Restated and axiom-pinned in lean/Challenge.lean (28 audited theorems,
+    strictly <= {propext, Quot.sound} with 10 zero-axiom, 8 propext-only, and 10
+    [propext, Quot.sound]; 0 Classical.choice, 0 sorryAx, 0 native_decide), independently replayed
+    end-to-end across 5 kernels (Lean 4.37.0, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron) and paired with 10 failing negative controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.PL"
+    - "cs.LO"
+    - "cs.SE"
+  msc2020:
+    - "68N15"
+    - "68Q60"
+    - "68V15"
+    - "05C65"
+
+sources:
+  - title: "EqAbsCert: Proof-Carrying Flow-Sensitive Abstract-Interpretation Equality Saturation and Lossless B-Hyperpath E-Graph Cycle Certifier"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25314335"
+    type: "article"
+    location: "Section 2 (Formal Theory: Theorems EA1-EA5, Refutations BUG1a-BUG5, and Table 1)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25314334; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent equality saturation, abstract interpretation, and B-hypergraph
+      e-graph cycle verification development using Pure-Init Lean 4.37.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 negative controls, live emitted extraction/DRed cert checks, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, emitted extraction and DRed certificates, and independent external kernel
+    replays (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently
+    machine-checked. Independent research by Jordan D. Endres; not affiliated with, endorsed by,
+    sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or
+    Springer Nature / Nature Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.37.0 files (5 core EA1-EA5 proof modules in lean/EqAbsCert/,
+    EqAbsCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, and EmitGoldenVectors.lean; 64
+    positive audited theorems total with 25 zero-axiom, 0 Classical.choice, 0 sorry, 0 Mathlib)
+    and 10 failing negative controls (lean/neg/). The minimal-import Challenge.lean audits all 28
+    headline EA1-EA5 theorems (10 zero-axiom, 8 propext-only, 10 in {propext, Quot.sound};
+    0 Classical.choice, 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repo eqabscert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "EqAbsCert.ea1a_decreasing_rewrite_sound"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.IntInterval.ea1b_meet_iff"
+      file: "lean/EqAbsCert/AbstractDomainCore.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea1b_reduced_product_state_sound"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.IntInterval.reduced_product_empty_refutation"
+      file: "lean/EqAbsCert/AbstractDomainCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea2a_join_union_sound"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.widen_union_sound"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.cfg_postfixpoint_inductive_sound"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea2b_guarded_div_mul_sound"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.bug1a_branch_leaked_eq_refutation"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.bug1b_unguarded_div_zero_refutation"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea3a_bReach_imp_local_live"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea3b_local_live_imp_bReach"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea3_local_live_iff"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea3_prune_local_dead_lossless"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.bug2_mutual_cycle_local_dead"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.self_loop_local_dead"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea4a_root_context_dead_prune_lossless"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea4b_tcf_deletion_lossy"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.tcf_both_root_context_live"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.bug3_heuristic_break_forces_cost_ge_11"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea4c_depPath_rank_strict"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea4c_strict_rank_forbids_all_cycles"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.bug4_tcf_min_legal_cost_ge_3"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.checkExtractionCert_sound"
+      file: "lean/EqAbsCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea5_dred_zero_ghost_soundness"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.ea5_dred_completeness"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.bug5_ghost_eq_eliminated"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EqAbsCert.witness_dred_alternative_survives_ghost_dies"
+      file: "lean/EqAbsCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited EA1-EA5 headline theorems in lean/Challenge.lean are 100% Pure-Init Lean 4.37.0
+    (0 Mathlib, 0 Classical.choice, 0 sorryAx, 0 native_decide), with 10 zero-axiom theorems,
+    8 propext-only theorems, and 10 theorems depending strictly on {propext, Quot.sound} in the
+    untouched published v1.0.0 proof modules. The verified abstract domain models extended-integer
+    intervals with explicit nonzero tracking coupled to e-graph equalities (relational numerical
+    domains such as octagons/polyhedra and heap aliasing are outside v1.0.0). Symbolic SMT
+    anti-vacuity and universal 4-class B-hypergraph IFF checks (28/28 in
+    proofs/symbolic/verify_eqabscert_z3.py), 512-way bit-sliced C++20/AVX-512F native benchmarks,
+    38/38 4-way golden parity vectors, Cohort A/B exhaustive & constellation audits, and 12/12
+    Cohort C adversarial red-team checks are separately SHA-256 pinned and not claimed as Lean
+    theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (19 jobs, 0 sorry), strict
+    Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext, Quot.sound},
+    0 Classical.choice), full 64-theorem VerifyAxioms.lean audit, isolated temp-file T2-HN1
+    axiom-pollution rejection test, 10/10 failing negative controls (lean/neg/), targeted CPU-only
+    pytest Lean suite (0 B GPU), and agy-verify publish-audit --paranoid --palomar-ready --check-ux
+    passing all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron).
+
+alignment:
+  namespace: "EqAbsCert"
+  statements:
+    - source: "Paper Law EA1 (Decreasing Rewrite Preservation & Exact Galois Reduced-Product Meet)"
+      lean: "EqAbsCert.{ea1a_decreasing_rewrite_sound,IntInterval.ea1b_meet_iff,ea1b_reduced_product_state_sound,IntInterval.reduced_product_empty_refutation}"
+      file: "lean/EqAbsCert/AbstractDomainCore.lean"
+      status: "Proved"
+    - source: "Paper Law EA2 (Sound CFG Join/Widening, Global Post-Fixpoint, nz-Guarded Division & BUG1a/BUG1b Refutations)"
+      lean: "EqAbsCert.{ea2a_join_union_sound,widen_union_sound,cfg_postfixpoint_inductive_sound,ea2b_guarded_div_mul_sound,bug1a_branch_leaked_eq_refutation,bug1b_unguarded_div_zero_refutation}"
+      file: "lean/EqAbsCert/FlowEqSatSoundness.lean"
+      status: "Proved"
+    - source: "Paper Law EA3 (Exact Bi-Directional B-Hyperpath local-live IFF, Lossless Pruning & BUG2 Refutations)"
+      lean: "EqAbsCert.{ea3a_bReach_imp_local_live,ea3b_local_live_imp_bReach,ea3_local_live_iff,ea3_prune_local_dead_lossless,bug2_mutual_cycle_local_dead,self_loop_local_dead}"
+      file: "lean/EqAbsCert/BHyperpathCycles.lean"
+      status: "Proved"
+    - source: "Paper Law EA4 (Lossless Root-Context Pruning, TCF Impossibility, Strict-Rank Acyclicity, BUG3/BUG4 & Executable Checker Soundness)"
+      lean: "EqAbsCert.{ea4a_root_context_dead_prune_lossless,ea4b_tcf_deletion_lossy,tcf_both_root_context_live,bug3_heuristic_break_forces_cost_ge_11,ea4c_depPath_rank_strict,ea4c_strict_rank_forbids_all_cycles,bug4_tcf_min_legal_cost_ge_3,checkExtractionCert_sound}"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      status: "Proved"
+    - source: "Paper Law EA5 (Incremental DRed Guard Retraction Zero-Ghost Soundness, Completeness & BUG5 Refutation)"
+      lean: "EqAbsCert.{ea5_dred_zero_ghost_soundness,ea5_dred_completeness,bug5_ghost_eq_eliminated,witness_dred_alternative_survives_ghost_dies}"
+      file: "lean/EqAbsCert/CycleExtractionAndDRed.lean"
+      status: "Proved"

@@ -1,6 +1,6 @@
 name = "eqabscert"
 version = "1.0.0"
-defaultTargets = ["EqAbsCert"]
+defaultTargets = ["EqAbsCert", "Challenge"]
 
 moreLeanArgs = [
   "-DwarningAsError=true",
@@ -11,3 +11,6 @@ moreLeanArgs = [
 
 [[lean_lib]]
 name = "EqAbsCert"
+
+[[lean_lib]]
+name = "Challenge"
